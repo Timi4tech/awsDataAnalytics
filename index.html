@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Data Analytics Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amazon Ember', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #FF9900;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .architecture {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .layer {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 153, 0, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .layer-title {
+            color: #FF9900;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .layer-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #FF9900;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .service {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border: 2px solid rgba(255, 153, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 153, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .service:hover::before {
+            left: 100%;
+        }
+
+        .service:hover {
+            transform: translateY(-5px);
+            border-color: #FF9900;
+            box-shadow: 0 10px 30px rgba(255, 153, 0, 0.3);
+        }
+
+        .service-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .service-name {
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .service-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+        }
+
+        .flow-arrow {
+            text-align: center;
+            color: #FF9900;
+            font-size: 30px;
+            margin: 10px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .data-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 153, 0, 0.1);
+            border-radius: 12px;
+            border: 2px dashed #FF9900;
+        }
+
+        .data-stage {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin: 0 10px;
+        }
+
+        .data-stage-title {
+            color: #FF9900;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .data-stage-desc {
+            color: white;
+            font-size: 14px;
+        }
+
+        .arrow-right {
+            color: #FF9900;
+            font-size: 30px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .bronze { background: #CD7F32; }
+        .silver { background: #C0C0C0; }
+        .gold { background: #FFD700; }
+
+        @media (max-width: 768px) {
+            .services {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-flow {
+                flex-direction: column;
+            }
+            
+            .arrow-right {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ AWS Data Analytics Platform Architecture</h1>
+            <p>Enterprise-Grade Data Pipeline with Real-Time Processing</p>
+        </div>
+
+        <div class="architecture">
+            <!-- Data Sources -->
+            <div class="layer">
+                <div class="layer-title">📥 Data Sources</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">🗄️</div>
+                        <div class="service-name">On-Premises DB</div>
+                        <div class="service-desc">Legacy systems & databases</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">☁️</div>
+                        <div class="service-name">SaaS Apps</div>
+                        <div class="service-desc">Salesforce, ServiceNow</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📱</div>
+                        <div class="service-name">Mobile/Web Apps</div>
+                        <div class="service-desc">User interactions & events</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🌐</div>
+                        <div class="service-name">IoT Devices</div>
+                        <div class="service-desc">Sensors & telemetry</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🔌</div>
+                        <div class="service-name">APIs</div>
+                        <div class="service-desc">Third-party integrations</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <!-- Ingestion Layer -->
+            <div class="layer">
+                <div class="layer-title">⚡ Data Ingestion Layer</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">🔄</div>
+                        <div class="service-name">AWS DMS</div>
+                        <div class="service-desc">Database migration</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🌊</div>
+                        <div class="service-name">Kinesis Streams</div>
+                        <div class="service-desc">Real-time streaming</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🔗</div>
+                        <div class="service-name">AWS AppFlow</div>
+                        <div class="service-desc">SaaS integration</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📡</div>
+                        <div class="service-name">AWS IoT Core</div>
+                        <div class="service-desc">IoT message broker</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🚪</div>
+                        <div class="service-name">API Gateway</div>
+                        <div class="service-desc">REST/WebSocket APIs</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <!-- Medallion Architecture -->
+            <div class="data-flow">
+                <div class="data-stage">
+                    <div class="data-stage-title" style="color: #CD7F32;">🥉 Bronze Layer</div>
+                    <div class="data-stage-desc">Raw Data Lake<br/>S3 + Lake Formation<br/>Original Format</div>
+                </div>
+                <div class="arrow-right">→</div>
+                <div class="data-stage">
+                    <div class="data-stage-title" style="color: #C0C0C0;">🥈 Silver Layer</div>
+                    <div class="data-stage-desc">Cleaned & Validated<br/>AWS Glue ETL<br/>Standardized Schema</div>
+                </div>
+                <div class="arrow-right">→</div>
+                <div class="data-stage">
+                    <div class="data-stage-title" style="color: #FFD700;">🥇 Gold Layer</div>
+                    <div class="data-stage-desc">Business Ready<br/>Aggregated & Enriched<br/>Analytics Optimized</div>
+                </div>
+            </div>
+
+            <!-- Processing Layer -->
+            <div class="layer">
+                <div class="layer-title">⚙️ Data Processing & ETL</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">🧪</div>
+                        <div class="service-name">AWS Glue</div>
+                        <div class="service-desc">Serverless ETL jobs</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">λ</div>
+                        <div class="service-name">Lambda</div>
+                        <div class="service-desc">Event-driven processing</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">⚡</div>
+                        <div class="service-name">EMR</div>
+                        <div class="service-desc">Apache Spark/Hadoop</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🔀</div>
+                        <div class="service-name">Step Functions</div>
+                        <div class="service-desc">Workflow orchestration</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📊</div>
+                        <div class="service-name">Kinesis Analytics</div>
+                        <div class="service-desc">Real-time SQL/Flink</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <!-- Storage & Warehouse -->
+            <div class="layer">
+                <div class="layer-title">💾 Data Storage & Warehouse</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">🪣</div>
+                        <div class="service-name">Amazon S3</div>
+                        <div class="service-desc">Data lake storage</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📦</div>
+                        <div class="service-name">Redshift</div>
+                        <div class="service-desc">Petabyte-scale DW</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🗃️</div>
+                        <div class="service-name">RDS</div>
+                        <div class="service-desc">Relational databases</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">⚡</div>
+                        <div class="service-name">DynamoDB</div>
+                        <div class="service-desc">NoSQL key-value</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <!-- Analytics & Query -->
+            <div class="layer">
+                <div class="layer-title">🔍 Analytics & Query Layer</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">🔎</div>
+                        <div class="service-name">Amazon Athena</div>
+                        <div class="service-desc">Serverless SQL on S3</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🌐</div>
+                        <div class="service-name">OpenSearch</div>
+                        <div class="service-desc">Search & log analytics</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📈</div>
+                        <div class="service-name">QuickSight</div>
+                        <div class="service-desc">BI dashboards</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🤖</div>
+                        <div class="service-name">SageMaker</div>
+                        <div class="service-desc">ML & AI models</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <!-- Data Consumers -->
+            <div class="layer">
+                <div class="layer-title">👥 Data Consumers</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">👔</div>
+                        <div class="service-name">Business Users</div>
+                        <div class="service-desc">Dashboards & reports</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">👨‍🔬</div>
+                        <div class="service-name">Data Scientists</div>
+                        <div class="service-desc">Notebooks & ML models</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">💻</div>
+                        <div class="service-name">Applications</div>
+                        <div class="service-desc">APIs & microservices</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🔧</div>
+                        <div class="service-name">Third-Party Tools</div>
+                        <div class="service-desc">Tableau, PowerBI</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security & Governance -->
+            <div class="layer" style="border-color: rgba(255, 0, 0, 0.3);">
+                <div class="layer-title" style="color: #ff6b6b;">🔒 Security & Governance (Cross-Cutting)</div>
+                <div class="services">
+                    <div class="service">
+                        <div class="service-icon">🔐</div>
+                        <div class="service-name">IAM</div>
+                        <div class="service-desc">Access control</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🔑</div>
+                        <div class="service-name">KMS</div>
+                        <div class="service-desc">Encryption keys</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📋</div>
+                        <div class="service-name">Lake Formation</div>
+                        <div class="service-desc">Data governance</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">👁️</div>
+                        <div class="service-name">CloudWatch</div>
+                        <div class="service-desc">Monitoring & logs</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">📜</div>
+                        <div class="service-name">CloudTrail</div>
+                        <div class="service-desc">Audit trail</div>
+                    </div>
+                    <div class="service">
+                        <div class="service-icon">🛡️</div>
+                        <div class="service-name">Macie</div>
+                        <div class="service-desc">PII discovery</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color bronze"></div>
+                <span>Bronze Layer - Raw Data</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color silver"></div>
+                <span>Silver Layer - Cleaned Data</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color gold"></div>
+                <span>Gold Layer - Business Ready</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
